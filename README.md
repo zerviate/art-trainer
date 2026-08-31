@@ -8,6 +8,14 @@ The app does one thing: select a local image folder, then show random references
 
 Images are not uploaded. The selected files stay on the current device and are read by the browser only for the active page session.
 
+## TODO
+
+- the design is still is still subject to change, having it work first and foremost was more important
+- light/dark switch
+- ready made folders with reference images
+- 3d object viewer for perspective training
+- how-to-use subsite / docu
+
 ## Use
 
 1. Open the live page in a modern browser.
