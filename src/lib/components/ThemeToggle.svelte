@@ -33,26 +33,28 @@
 
 <style>
 	.theme-toggle {
-		min-height: 1.7rem;
-		border: 1px solid var(--border);
-		border-radius: 0.45rem;
-		padding: 0 0.55rem;
-		color: var(--muted);
+		min-height: 22px;
+		padding: 0 7px;
+		border: 1px solid var(--line);
+		border-radius: 5px;
 		background: transparent;
-		font: inherit;
-		font-size: 0.75rem;
-		font-weight: 600;
+		color: var(--soft);
+		font-size: 11px;
+		font-weight: 500;
 		cursor: pointer;
+		transition:
+			border-color 120ms ease,
+			color 120ms ease;
 	}
 
 	.theme-toggle:hover:not(:disabled) {
-		border-color: var(--accent);
-		color: var(--fg);
+		border-color: var(--soft);
+		color: var(--ink);
 	}
 
 	.theme-toggle:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		outline: 2px solid var(--ink);
+		outline-offset: 1px;
 	}
 
 	.theme-toggle:disabled {
