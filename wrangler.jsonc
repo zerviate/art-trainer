@@ -1,0 +1,14 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	// Assets-only Worker serving the prerendered SvelteKit build at refapp.zerviates.net.
+	// Workers Builds runs `npm run build` and `npx wrangler deploy` on every push to main.
+	// No BASE_PATH here: the site is served from the domain root (GitHub Pages sets /art-trainer).
+	"name": "art-trainer",
+	"compatibility_date": "2026-11-30",
+	"assets": {
+		"directory": "./build",
+		"not_found_handling": "404-page",
+		"html_handling": "auto-trailing-slash"
+	},
+	"routes": [{ "pattern": "refapp.zerviates.net", "custom_domain": true }]
+}

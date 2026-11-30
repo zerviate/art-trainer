@@ -2,7 +2,9 @@
 
 Focused browser-based drawing reference trainer.
 
-Live page: `https://zerviate.github.io/art-trainer/`
+Live page: `https://refapp.zerviates.net/`
+
+Preview on GitHub Pages: `https://zerviate.github.io/art-trainer/`
 
 The app does one thing: select a local image folder, then show random references from it for practice.
 
@@ -37,7 +39,7 @@ Because the app uses local browser-selected files, folder permission is not pers
 
 ## Development
 
-Requires Node.js 22.17 or newer.
+Requires Node.js 22.17 or newer (CI and Cloudflare use the version in `.node-version`).
 
 ```bash
 npm install
@@ -57,7 +59,17 @@ Navigation logic lives in `src/lib/navigator.js` and folder scanning in `src/lib
 
 ## Deployment
 
-GitHub Pages is deployed by `.github/workflows/deploy-pages.yml` on every push to `main`. The workflow runs the format check, type check and tests before building with `BASE_PATH=/art-trainer`. Pull requests run the same checks without deploying.
+Every push to `main` deploys to two places:
+
+- **Cloudflare Worker** at `https://refapp.zerviates.net/`. Workers Builds (Cloudflare's GitHub integration) runs `npm run build` and `npx wrangler deploy`. `wrangler.jsonc` defines an assets-only Worker named `art-trainer` that serves `build/` on the custom domain `refapp.zerviates.net`. This build has no base path.
+- **GitHub Pages** at `https://zerviate.github.io/art-trainer/`, from `.github/workflows/deploy-pages.yml`. The workflow runs the format check, type check and tests, then builds with `BASE_PATH=/art-trainer`. Pull requests run the same checks without deploying.
+
+To try the Cloudflare build locally:
+
+```bash
+npm run build
+npx wrangler dev
+```
 
 To build with the Pages path locally:
 
