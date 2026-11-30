@@ -4,6 +4,7 @@
 	 * @property {boolean} scanning
 	 * @property {boolean} canPrevious
 	 * @property {boolean} canNext Also enables Random.
+	 * @property {boolean} pickerBlocked The folder picker failed before; use the fallback input.
 	 * @property {() => void} onPickDirectory Called when the File System Access picker is available.
 	 * @property {(files: FileList) => void} onFilesSelected Called with the fallback input's files.
 	 * @property {() => void} onPrevious
@@ -16,6 +17,7 @@
 		scanning,
 		canPrevious,
 		canNext,
+		pickerBlocked,
 		onPickDirectory,
 		onFilesSelected,
 		onPrevious,
@@ -26,8 +28,13 @@
 	/** @type {HTMLInputElement | undefined} */
 	let folderInput = $state();
 
+	/** The File System Access picker isn't allowed inside frames, so use the fallback there. */
+	function canUsePicker() {
+		return !pickerBlocked && 'showDirectoryPicker' in window && window.self === window.top;
+	}
+
 	function selectFolder() {
-		if ('showDirectoryPicker' in window) {
+		if (canUsePicker()) {
 			onPickDirectory();
 		} else {
 			folderInput?.click();

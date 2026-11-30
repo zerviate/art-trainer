@@ -3,16 +3,31 @@
 	 * @typedef {object} Props
 	 * @property {string} src Object URL of the image, or '' when nothing is loaded.
 	 * @property {string} alt
+	 * @property {() => void} [onError] Called when the browser can't decode the image.
 	 */
 
 	/** @type {Props} */
-	let { src, alt } = $props();
+	let { src, alt, onError } = $props();
+
+	/** The src that failed to decode, so a new src clears the error. */
+	let failedSrc = $state('');
+	let failed = $derived(src !== '' && src === failedSrc);
+
+	function handleError() {
+		failedSrc = src;
+		onError?.();
+	}
 </script>
 
 <section class="stage" aria-label="Reference image">
-	{#if src}
+	{#if failed}
+		<div class="empty-state">
+			<h2>Can't display this file</h2>
+			<p>It may be damaged or in a format this browser can't show. Use Next to continue.</p>
+		</div>
+	{:else if src}
 		<!-- Fills the stage; object-fit letterboxes the image and scales small ones up. -->
-		<img {src} {alt} />
+		<img {src} {alt} onerror={handleError} />
 	{:else}
 		<div class="empty-state">
 			<h2>No reference loaded</h2>

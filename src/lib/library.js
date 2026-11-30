@@ -22,18 +22,23 @@ const PROGRESS_EVERY = 25;
  */
 
 /**
+ * True for files with a supported image extension. macOS `._name.jpg`
+ * metadata files (AppleDouble) are excluded: they carry an image extension
+ * but are not images.
  * @param {string} name
  * @returns {boolean}
  */
 export function isImageName(name) {
+	if (name.startsWith('._')) return false;
+
 	const dotIndex = name.lastIndexOf('.');
 	return dotIndex >= 0 && IMAGE_EXTENSIONS.has(name.slice(dotIndex).toLowerCase());
 }
 
 /**
  * Recursively collects image files. Only files with an image extension are
- * opened, and files that can't be read are counted as skipped instead of
- * stopping the scan.
+ * opened. Files and subfolders that can't be read are counted as skipped
+ * instead of stopping the scan; only an unreadable top-level folder throws.
  * @param {DirectoryHandleLike} directory
  * @param {{ onProgress?: (found: number) => void }} [options]
  * @returns {Promise<{ entries: ImageEntry[], skipped: number }>}
@@ -52,7 +57,11 @@ export async function collectImagesFromDirectory(directory, { onProgress } = {})
 			const path = prefix ? `${prefix}/${child.name}` : child.name;
 
 			if (child.kind === 'directory') {
-				await walk(child, path);
+				try {
+					await walk(child, path);
+				} catch {
+					skipped += 1;
+				}
 				continue;
 			}
 

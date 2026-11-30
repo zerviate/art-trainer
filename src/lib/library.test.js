@@ -52,6 +52,12 @@ describe('isImageName', () => {
 			expect(isImageName(name)).toBe(false);
 		}
 	});
+
+	it('rejects macOS ._ metadata files that carry an image extension', () => {
+		expect(isImageName('._photo.jpg')).toBe(false);
+		expect(isImageName('._.png')).toBe(false);
+		expect(isImageName('_photo.jpg')).toBe(true);
+	});
 });
 
 describe('collectImagesFromDirectory', () => {
@@ -94,6 +100,40 @@ describe('collectImagesFromDirectory', () => {
 
 		expect(entries.map((entry) => entry.path)).toEqual(['a.png', 'b.png']);
 		expect(skipped).toBe(1);
+	});
+
+	it('skips unreadable subfolders instead of stopping', async () => {
+		/** @type {DirectoryHandleLike} */
+		const locked = {
+			kind: 'directory',
+			name: 'locked',
+			async *values() {
+				throw new DOMException('Permission denied', 'NotAllowedError');
+			}
+		};
+		const root = directoryHandle('refs', [
+			fileHandle('a.png'),
+			locked,
+			directoryHandle('poses', [fileHandle('b.png')])
+		]);
+
+		const { entries, skipped } = await collectImagesFromDirectory(root);
+
+		expect(entries.map((entry) => entry.path)).toEqual(['a.png', 'poses/b.png']);
+		expect(skipped).toBe(1);
+	});
+
+	it('throws when the selected folder itself cannot be read', async () => {
+		/** @type {DirectoryHandleLike} */
+		const root = {
+			kind: 'directory',
+			name: 'refs',
+			async *values() {
+				throw new DOMException('Permission denied', 'NotAllowedError');
+			}
+		};
+
+		await expect(collectImagesFromDirectory(root)).rejects.toThrow('Permission denied');
 	});
 
 	it('reports progress while scanning', async () => {

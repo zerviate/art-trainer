@@ -29,6 +29,7 @@
 	let folderName = $state('');
 	let nav = $state.raw(createNavigator(0));
 	let scanning = $state(false);
+	let pickerBlocked = $state(false);
 	let status = $state.raw({ message: INITIAL_MESSAGE, tone: /** @type {Tone} */ ('neutral') });
 	let currentUrl = $state('');
 
@@ -76,21 +77,26 @@
 	/**
 	 * @param {string} name
 	 * @param {ImageEntry[]} found
-	 * @param {number} skipped Files that had an image extension but couldn't be read.
+	 * @param {number} skipped Image files or subfolders that couldn't be read.
 	 */
 	function loadEntries(name, found, skipped) {
 		entries = sortEntries(found);
 		folderName = name || 'Selected folder';
 		nav = createNavigator(entries.length);
+		const skippedNote = skipped ? `, ${skipped} unreadable skipped` : '';
 
 		if (!entries.length) {
-			setStatus('No supported image files were found in that folder.', 'error');
+			setStatus(
+				skipped
+					? `No readable image files were found in that folder${skippedNote}.`
+					: 'No supported image files were found in that folder.',
+				'error'
+			);
 			return;
 		}
 
 		nav = showRandom(nav);
 		const count = `${entries.length} image${entries.length === 1 ? '' : 's'}`;
-		const skippedNote = skipped ? `, ${skipped} unreadable skipped` : '';
 		setStatus(`${count} loaded${skippedNote}. ${currentEntry?.path ?? ''}`, 'success');
 	}
 
@@ -107,21 +113,45 @@
 		setStatus('Waiting for folder selection…');
 
 		try {
-			const directory = await showDirectoryPicker();
+			/** @type {DirectoryHandleLike} */
+			let directory;
+			try {
+				directory = await showDirectoryPicker();
+			} catch (error) {
+				if (error instanceof DOMException && error.name === 'AbortError') {
+					status = previousStatus;
+				} else {
+					// The picker exists but is blocked (browser policy, sandboxing).
+					pickerBlocked = true;
+					setStatus(
+						'This browser blocked the folder picker. Select folder again to use folder upload instead.',
+						'error'
+					);
+				}
+				return;
+			}
+
 			setStatus('Scanning selected folder…');
 
-			const { entries: found, skipped } = await collectImagesFromDirectory(directory, {
-				onProgress: (count) => setStatus(`Scanning selected folder… ${count} images found`)
-			});
-			loadEntries(directory.name, found, skipped);
-		} catch (error) {
-			if (error instanceof DOMException && error.name === 'AbortError') {
-				status = previousStatus;
-			} else {
+			try {
+				const { entries: found, skipped } = await collectImagesFromDirectory(directory, {
+					onProgress: (count) => setStatus(`Scanning selected folder… ${count} images found`)
+				});
+				loadEntries(directory.name, found, skipped);
+			} catch {
 				setStatus('The browser could not read that folder.', 'error');
 			}
 		} finally {
 			scanning = false;
+		}
+	}
+
+	function imageFailed() {
+		if (currentEntry) {
+			setStatus(
+				`Can't display ${currentEntry.path}. It may be damaged or not a real image.`,
+				'error'
+			);
 		}
 	}
 
@@ -150,6 +180,7 @@
 			{scanning}
 			canPrevious={canGoPrevious(nav)}
 			canNext={canGoNext(nav)}
+			{pickerBlocked}
 			onPickDirectory={pickDirectory}
 			onFilesSelected={filesSelected}
 			onPrevious={previous}
@@ -167,6 +198,7 @@
 	<ReferenceStage
 		src={currentUrl}
 		alt={currentEntry ? `Reference: ${currentEntry.file.name}` : ''}
+		onError={imageFailed}
 	/>
 </main>
 
