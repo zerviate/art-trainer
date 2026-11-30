@@ -177,7 +177,8 @@
 			return;
 		}
 
-		const previousIndex = currentIndex === -1 ? images.length - 1 : wrapImageIndex(currentIndex - 1);
+		const previousIndex =
+			currentIndex === -1 ? images.length - 1 : wrapImageIndex(currentIndex - 1);
 
 		if (previousIndex === -1) {
 			setStatus('No supported image files are available.', 'error');
@@ -289,12 +290,10 @@
 		setStatus('Scanning selected folder...', 'neutral');
 
 		try {
-			const entries = files
-				.filter(isImageFile)
-				.map((file) => ({
-					file,
-					path: file.webkitRelativePath || file.name
-				}));
+			const entries = files.filter(isImageFile).map((file) => ({
+				file,
+				path: file.webkitRelativePath || file.name
+			}));
 			const firstPath = entries[0]?.path ?? '';
 			const nextFolderName = firstPath.includes('/') ? firstPath.split('/')[0] : 'Selected folder';
 			loadEntries(nextFolderName, entries);
@@ -321,7 +320,11 @@
 </svelte:head>
 
 <main class="shell" aria-labelledby="page-title">
-	<section class="status-card" class:error={statusTone === 'error'} class:success={statusTone === 'success'}>
+	<section
+		class="status-card"
+		class:error={statusTone === 'error'}
+		class:success={statusTone === 'success'}
+	>
 		<div class="status-main">
 			<div class="title-block">
 				<p class="label">local practice</p>
@@ -335,7 +338,12 @@
 				<button class="secondary" type="button" onclick={pickPreviousImage} disabled={!canNavigate}>
 					Previous
 				</button>
-				<button class="secondary" type="button" onclick={pickRandomImage} disabled={!canSelectRandom}>
+				<button
+					class="secondary"
+					type="button"
+					onclick={pickRandomImage}
+					disabled={!canSelectRandom}
+				>
 					Random
 				</button>
 				<button class="secondary" type="button" onclick={pickNextImage} disabled={!canNavigate}>
@@ -428,7 +436,14 @@
 		overflow: hidden;
 		background: var(--bg);
 		color: var(--fg);
-		font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family:
+			Inter,
+			ui-sans-serif,
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
 		font-size: 14px;
 		line-height: 1.4;
 	}
@@ -527,7 +542,11 @@
 		color: var(--fg);
 		background: var(--soft-2);
 		cursor: pointer;
-		transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+		transition:
+			border-color 120ms ease,
+			background-color 120ms ease,
+			color 120ms ease,
+			opacity 120ms ease;
 	}
 
 	button:hover:not(:disabled) {
