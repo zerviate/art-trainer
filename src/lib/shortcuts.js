@@ -15,15 +15,6 @@ const KEY_ACTIONS = {
 	g: 'greyscale'
 };
 
-/** Shown in the UI; kept next to the key map so they can't drift apart. */
-export const SHORTCUT_HINTS = [
-	{ keys: '← →', label: 'previous / next' },
-	{ keys: 'Space', label: 'random' },
-	{ keys: 'T', label: 'pause timer' },
-	{ keys: 'F', label: 'flip' },
-	{ keys: 'G', label: 'greyscale' }
-];
-
 /** Elements where keys type or choose something, so shortcuts must not fire. */
 const TEXT_ENTRY_TAGS = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
 

@@ -269,11 +269,7 @@
 <svelte:window onkeydown={handleKeydown} />
 
 <main class="shell" aria-labelledby="page-title">
-	<section
-		class="status-card"
-		class:error={status.tone === 'error'}
-		class:success={status.tone === 'success'}
-	>
+	<section class="status-card" class:error={status.tone === 'error'}>
 		<TrainerControls
 			{scanning}
 			canPrevious={canGoPrevious(nav)}
@@ -320,41 +316,31 @@
 		width: 100%;
 		height: 100vh;
 		height: 100dvh;
-		padding: 0.5rem;
+		padding: 4px;
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);
-		gap: 0.5rem;
+		gap: 4px;
 		overflow: hidden;
 	}
 
+	/* One slim row: title, navigation, timer, study aids, status. Wraps on narrow screens. */
 	.status-card {
 		min-width: 0;
-		padding: 0.5rem 0.6rem;
-		display: grid;
-		gap: 0.45rem;
-		border: 1px solid var(--border);
-		border-radius: 0.6rem;
-		background: var(--surface);
-	}
-
-	.status-card.success {
-		border-color: color-mix(in srgb, var(--ok) 34%, var(--border));
+		padding: 3px;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		border-radius: 7px;
+		background: var(--panel);
 	}
 
 	.status-card.error {
-		border-color: color-mix(in srgb, var(--danger) 46%, var(--border));
+		box-shadow: inset 0 0 0 1px var(--ink);
 	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 1180px) {
 		.status-card {
-			padding: 0.45rem;
-		}
-	}
-
-	@media (max-width: 560px) {
-		.shell {
-			padding: 0.35rem;
-			gap: 0.35rem;
+			flex-wrap: wrap;
 		}
 	}
 </style>

@@ -11,81 +11,88 @@
 	let { folderName, imageCount, seenCount, message } = $props();
 </script>
 
-<div class="status-grid">
-	<div class="metric">
+<!-- Fills the rest of the header bar's row, right-aligned. -->
+<div class="status">
+	<p class="message" role="status">{message}</p>
+	<div class="metric folder">
 		<span>folder</span>
-		<strong>{folderName || 'none selected'}</strong>
+		<strong title={folderName}>{folderName || 'none'}</strong>
 	</div>
-	<div class="metric compact">
+	<div class="metric">
 		<span>images</span>
 		<strong>{imageCount}</strong>
 	</div>
-	<div class="metric compact">
+	<div class="metric">
 		<span>seen</span>
 		<strong>{seenCount}</strong>
 	</div>
-	<p class="message" role="status">{message}</p>
 </div>
 
 <style>
-	.status-grid {
+	.status {
+		flex: 1 1 auto;
 		min-width: 0;
-		padding-top: 0.45rem;
-		border-top: 1px solid var(--border);
-		display: grid;
-		grid-template-columns: minmax(8rem, 1fr) 5.5rem 5.5rem minmax(12rem, 1.45fr);
-		gap: 0.6rem;
-		align-items: end;
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 10px;
+		padding: 0 6px;
 	}
 
-	.metric {
-		min-width: 0;
-		display: grid;
-		gap: 0.12rem;
-	}
-
-	.metric span {
-		color: var(--muted);
-		font-size: 0.72rem;
-		line-height: 1.1;
-		text-transform: lowercase;
-	}
-
-	.metric strong,
 	.message {
-		margin: 0;
+		flex: 0 1 auto;
 		min-width: 0;
-		color: var(--fg);
-		font-size: 0.86rem;
-		font-weight: 550;
-		line-height: 1.25;
+		max-width: 36ch;
+		margin: 0;
+		color: var(--soft);
+		font-size: 12px;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.metric.compact strong {
+	.metric {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: baseline;
+		gap: 4px;
+	}
+
+	.metric span {
+		color: var(--soft);
+		font-size: 11px;
+	}
+
+	.metric strong {
+		font-size: 12px;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
 
-	.message {
-		color: var(--muted);
+	.folder {
+		flex-shrink: 1;
+		min-width: 0;
 	}
 
-	@media (max-width: 760px) {
-		.status-grid {
-			grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem;
-			gap: 0.45rem;
+	.folder strong {
+		max-width: 18ch;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* Below this width the bar wraps; the status takes its own line, left-aligned. */
+	@media (max-width: 1180px) {
+		.status {
+			flex-basis: 100%;
+			justify-content: flex-start;
+			padding: 2px 6px;
 		}
 
 		.message {
-			grid-column: 1 / -1;
-		}
-	}
-
-	@media (max-width: 560px) {
-		.status-grid {
-			grid-template-columns: minmax(0, 1fr) 4rem 4rem;
+			order: 1;
+			flex: 1 1 auto;
+			max-width: none;
 		}
 	}
 </style>

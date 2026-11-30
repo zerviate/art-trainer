@@ -12,7 +12,6 @@ Images are not uploaded. The selected files stay on the current device and are r
 
 ## TODO
 
-- the design is still subject to change, having it work first and foremost was more important
 - ready made folders with reference images
 - 3d object viewer for perspective training
 - how-to-use subsite / docu
@@ -40,6 +39,8 @@ Pick a pose length (30s, 1m, 2m, 5m or 10m) from the `timer` menu. The countdown
 ### Light and dark theme
 
 The page follows your system's light or dark setting. The button next to the title switches theme, and the app remembers your choice in this browser.
+
+The design uses only black, anthracite and white, with Space Grotesk as the typeface. The font is bundled with the site (`@fontsource-variable/space-grotesk`), so no requests go to third-party font services. Colours are defined once as variables in `src/app.css`, which also holds the shared `.btn` style used by every button.
 
 ### Keyboard shortcuts
 

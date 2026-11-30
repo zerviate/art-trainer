@@ -1,5 +1,4 @@
 <script>
-	import { SHORTCUT_HINTS } from '#lib/shortcuts.js';
 	import { TIMER_OPTIONS } from '#lib/timer.js';
 
 	/**
@@ -38,16 +37,18 @@
 	}
 </script>
 
+<!-- `display: contents`: the groups sit directly in the header bar's row. -->
 <div class="tools">
-	<div class="group timer" role="group" aria-label="Pose timer">
+	<div class="group" role="group" aria-label="Pose timer">
 		<label for="timer-select">timer</label>
-		<select id="timer-select" value={timerSeconds} onchange={handleTimerChange}>
+		<select id="timer-select" class="btn" value={timerSeconds} onchange={handleTimerChange}>
 			{#each TIMER_OPTIONS as option (option.seconds)}
 				<option value={option.seconds}>{option.label}</option>
 			{/each}
 		</select>
 		{#if timerOn}
 			<button
+				class="btn"
 				type="button"
 				onclick={onToggleTimer}
 				disabled={!active}
@@ -64,6 +65,7 @@
 
 	<div class="group" role="group" aria-label="Study aids">
 		<button
+			class="btn"
 			type="button"
 			onclick={onToggleFlip}
 			aria-pressed={flipped}
@@ -73,6 +75,7 @@
 			Flip
 		</button>
 		<button
+			class="btn"
 			type="button"
 			onclick={onToggleGreyscale}
 			aria-pressed={greyscale}
@@ -82,117 +85,48 @@
 			Greyscale
 		</button>
 	</div>
-
-	<ul class="hints" aria-label="Keyboard shortcuts">
-		{#each SHORTCUT_HINTS as hint (hint.keys)}
-			<li><kbd>{hint.keys}</kbd> {hint.label}</li>
-		{/each}
-	</ul>
 </div>
 
 <style>
 	.tools {
-		min-width: 0;
-		padding-top: 0.45rem;
-		border-top: 1px solid var(--border);
-		display: flex;
-		align-items: center;
-		gap: 0.5rem 0.9rem;
-		flex-wrap: wrap;
+		display: contents;
 	}
 
 	.group {
+		flex: 0 0 auto;
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 4px;
+		margin-left: 4px;
+		padding-left: 8px;
+		border-left: 1px solid var(--line);
 	}
 
 	label {
-		color: var(--muted);
-		font-size: 0.72rem;
-		text-transform: lowercase;
+		color: var(--soft);
+		font-size: 11px;
 	}
 
-	select,
-	button {
-		min-height: 2rem;
-		border: 1px solid var(--border);
-		border-radius: 0.5rem;
-		padding: 0 0.65rem;
-		color: var(--fg);
-		background: var(--surface-raised);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	select:hover,
-	button:hover:not(:disabled) {
-		border-color: var(--accent);
-		background: var(--surface-hover);
-	}
-
-	select:focus-visible,
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	button:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
-	}
-
-	button[aria-pressed='true'] {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-		background: var(--primary-bg);
-		color: var(--accent);
+	select {
+		padding-right: 6px;
 	}
 
 	.countdown {
-		min-width: 3.2rem;
-		font-size: 1rem;
-		font-weight: 650;
+		min-width: 2.6rem;
+		font-size: 14px;
+		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
 
 	.countdown.paused {
-		color: var(--muted);
-	}
-
-	.hints {
-		margin: 0 0 0 auto;
-		padding: 0;
-		list-style: none;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.2rem 0.75rem;
-		color: var(--muted);
-		font-size: 0.72rem;
-	}
-
-	kbd {
-		padding: 0 0.3rem;
-		border: 1px solid var(--border);
-		border-radius: 0.3rem;
-		background: var(--surface-raised);
-		color: var(--fg);
-		font: inherit;
-		/* Arrow glyphs are tiny at the hint size. */
-		font-size: 0.85rem;
-		line-height: 1.2;
-	}
-
-	/* No physical keyboard expected on touch devices. */
-	@media (hover: none) {
-		.hints {
-			display: none;
-		}
+		color: var(--soft);
 	}
 
 	@media (max-width: 760px) {
-		.hints {
+		.group {
 			margin-left: 0;
+			padding-left: 4px;
+			border-left: 0;
 		}
 	}
 </style>

@@ -53,18 +53,22 @@
 	}
 </script>
 
+<!--
+  `display: contents` lets the title and buttons sit directly in the header bar's
+  single row (see .status-card in +page.svelte), alongside the tools and status.
+-->
 <div class="status-main">
 	<div class="title-block">
-		<p class="label">local practice</p>
 		<h1 id="page-title">Art Trainer</h1>
 		<ThemeToggle />
 	</div>
 
 	<div class="controls" role="group" aria-label="Trainer controls">
-		<button class="primary" type="button" onclick={selectFolder} disabled={scanning}>
+		<button class="btn btn-primary" type="button" onclick={selectFolder} disabled={scanning}>
 			{scanning ? 'Scanning' : 'Select folder'}
 		</button>
 		<button
+			class="btn"
 			type="button"
 			onclick={onPrevious}
 			disabled={scanning || !canPrevious}
@@ -74,6 +78,7 @@
 			Previous
 		</button>
 		<button
+			class="btn"
 			type="button"
 			onclick={onRandom}
 			disabled={scanning || !canNext}
@@ -83,6 +88,7 @@
 			Random
 		</button>
 		<button
+			class="btn"
 			type="button"
 			onclick={onNext}
 			disabled={scanning || !canNext}
@@ -108,83 +114,30 @@
 
 <style>
 	.status-main {
-		min-width: 0;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.6rem;
+		display: contents;
 	}
 
 	.title-block {
-		min-width: 0;
+		flex: 0 0 auto;
 		display: flex;
-		align-items: baseline;
-		gap: 0.55rem;
-	}
-
-	.label {
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.72rem;
-		line-height: 1.1;
-		text-transform: lowercase;
+		align-items: center;
+		gap: 6px;
+		padding: 0 6px 0 4px;
 	}
 
 	h1 {
 		margin: 0;
-		font-size: 0.98rem;
-		font-weight: 650;
-		letter-spacing: -0.01em;
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		white-space: nowrap;
 	}
 
 	.controls {
+		flex: 0 0 auto;
 		display: flex;
 		align-items: center;
-		justify-content: flex-end;
-		gap: 0.4rem;
-		flex-wrap: wrap;
-	}
-
-	button {
-		min-height: 2.15rem;
-		border: 1px solid var(--border);
-		border-radius: 0.5rem;
-		padding: 0 0.72rem;
-		color: var(--fg);
-		background: var(--surface-raised);
-		font-weight: 600;
-		cursor: pointer;
-		transition:
-			border-color 120ms ease,
-			background-color 120ms ease,
-			color 120ms ease,
-			opacity 120ms ease;
-	}
-
-	button:hover:not(:disabled) {
-		border-color: var(--accent);
-		background: var(--surface-hover);
-	}
-
-	button:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
-	}
-
-	button:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-
-	.primary {
-		border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-		background: var(--primary-bg);
-		color: var(--accent);
-		font-weight: 650;
-	}
-
-	.primary:hover:not(:disabled) {
-		background: var(--primary-bg-hover);
+		gap: 4px;
 	}
 
 	.folder-input {
@@ -196,29 +149,16 @@
 	}
 
 	@media (max-width: 760px) {
-		.status-main {
-			align-items: stretch;
-			flex-direction: column;
-			gap: 0.45rem;
+		.title-block {
+			flex: 1 1 auto;
 		}
 
 		.controls {
-			width: 100%;
-			justify-content: stretch;
+			flex: 1 1 100%;
 		}
 
-		button {
-			flex: 1 1 7rem;
-		}
-	}
-
-	@media (max-width: 560px) {
-		.title-block {
-			justify-content: space-between;
-		}
-
-		button {
-			flex-basis: calc(50% - 0.25rem);
+		.controls .btn {
+			flex: 1 1 auto;
 		}
 	}
 </style>

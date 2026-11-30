@@ -1,65 +1,52 @@
+/*
+ * Design: black, anthracite and white only (white or black at reduced opacity for
+ * secondary text and hairlines). Dark by default; the light theme applies when the
+ * system prefers light and the user hasn't chosen, or when the user chose light
+ * (data-theme set by static/theme-init.js or the theme button).
+ */
+
 :root {
 	color-scheme: dark;
 
-	--bg: #070b12;
-	--fg: #e8eef8;
-	--muted: #9aa8bd;
-	--border: #243247;
-	--accent: #8bb8ff;
-	--danger: #ff7a7a;
-	--ok: #7ee6a5;
+	--paper: #000000; /* page */
+	--panel: #161719; /* header bar */
+	--chip: #2a2b2f; /* buttons */
+	--chip-hover: #36373c;
+	--line: rgb(255 255 255 / 0.1); /* hairlines */
+	--ink: #ffffff; /* text, primary button, active toggles */
+	--soft: rgb(255 255 255 / 0.56); /* secondary text */
+	--stage: #0b0b0c; /* behind the image */
 
-	--surface: #0d1421;
-	--surface-raised: #131d2d;
-	--surface-hover: #172235;
-	--primary-bg: #1b2a42;
-	--primary-bg-hover: #213450;
-	--stage-bg: #05080d;
+	--font: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
-/*
- * Light theme: used when the system prefers light and the user hasn't chosen,
- * or when the user chose light (data-theme set by static/theme-init.js or the
- * theme button). The two blocks must stay identical.
- */
+/* The two light blocks must stay identical. */
 @media (prefers-color-scheme: light) {
 	:root:not([data-theme='dark']) {
 		color-scheme: light;
 
-		--bg: #eef1f5;
-		--fg: #121a26;
-		--muted: #556275;
-		--border: #c9d2de;
-		--accent: #1d5bc9;
-		--danger: #b3261e;
-		--ok: #1a7f4b;
-
-		--surface: #ffffff;
-		--surface-raised: #f1f4f8;
-		--surface-hover: #e4eaf3;
-		--primary-bg: #e2ebfb;
-		--primary-bg-hover: #d2e0f8;
-		--stage-bg: #dde2e8;
+		--paper: #ffffff;
+		--panel: #f2f2f3;
+		--chip: #e4e4e6;
+		--chip-hover: #d8d8db;
+		--line: rgb(17 18 20 / 0.12);
+		--ink: #111214;
+		--soft: rgb(17 18 20 / 0.58);
+		--stage: #e9e9eb;
 	}
 }
 
 :root[data-theme='light'] {
 	color-scheme: light;
 
-	--bg: #eef1f5;
-	--fg: #121a26;
-	--muted: #556275;
-	--border: #c9d2de;
-	--accent: #1d5bc9;
-	--danger: #b3261e;
-	--ok: #1a7f4b;
-
-	--surface: #ffffff;
-	--surface-raised: #f1f4f8;
-	--surface-hover: #e4eaf3;
-	--primary-bg: #e2ebfb;
-	--primary-bg-hover: #d2e0f8;
-	--stage-bg: #dde2e8;
+	--paper: #ffffff;
+	--panel: #f2f2f3;
+	--chip: #e4e4e6;
+	--chip-hover: #d8d8db;
+	--line: rgb(17 18 20 / 0.12);
+	--ink: #111214;
+	--soft: rgb(17 18 20 / 0.58);
+	--stage: #e9e9eb;
 }
 
 *,
@@ -78,20 +65,63 @@ body {
 	height: 100%;
 	min-width: 320px;
 	overflow: hidden;
-	background: var(--bg);
-	color: var(--fg);
-	font-family:
-		Inter,
-		ui-sans-serif,
-		system-ui,
-		-apple-system,
-		BlinkMacSystemFont,
-		'Segoe UI',
-		sans-serif;
-	font-size: 14px;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font);
+	font-size: 13px;
 	line-height: 1.4;
+	letter-spacing: -0.005em;
 }
 
-button {
+button,
+select {
 	font: inherit;
+	letter-spacing: inherit;
+}
+
+/*
+ * Shared control style for buttons and the timer select. Primary actions and
+ * pressed toggles invert to white on black (black on white in the light theme).
+ */
+.btn {
+	min-height: 28px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 5px;
+	background: var(--chip);
+	color: var(--ink);
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		background-color 120ms ease,
+		color 120ms ease,
+		opacity 120ms ease;
+}
+
+.btn:hover:not(:disabled) {
+	background: var(--chip-hover);
+}
+
+.btn:focus-visible {
+	outline: 2px solid var(--ink);
+	outline-offset: 1px;
+}
+
+.btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
+.btn-primary,
+.btn[aria-pressed='true'] {
+	background: var(--ink);
+	color: var(--paper);
+	font-weight: 600;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn[aria-pressed='true']:hover:not(:disabled) {
+	background: var(--ink);
+	opacity: 0.85;
 }

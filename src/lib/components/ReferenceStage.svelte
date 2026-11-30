@@ -50,17 +50,16 @@
 		min-width: 0;
 		min-height: 0;
 		overflow: hidden;
-		border: 1px solid var(--border);
-		border-radius: 0.6rem;
-		background: var(--stage-bg);
+		border-radius: 7px;
+		background: var(--stage);
 	}
 
 	img {
 		position: absolute;
-		inset: 0.35rem;
+		inset: 0;
 		display: block;
-		width: calc(100% - 0.7rem);
-		height: calc(100% - 0.7rem);
+		width: 100%;
+		height: 100%;
 		object-fit: contain;
 		object-position: center;
 	}
@@ -77,30 +76,31 @@
 		position: absolute;
 		inset: 0 0 auto;
 		z-index: 1;
-		height: 3px;
-		background: color-mix(in srgb, var(--accent) 18%, transparent);
+		height: 2px;
+		background: var(--line);
 	}
 
 	.progress-fill {
 		height: 100%;
-		background: var(--accent);
+		background: var(--ink);
 		transform-origin: left;
 	}
 
 	.empty-state {
 		height: 100%;
-		padding: 1rem;
+		padding: 16px;
 		display: grid;
 		place-content: center;
 		text-align: center;
-		color: var(--muted);
+		color: var(--soft);
 	}
 
 	h2 {
-		margin: 0 0 0.25rem;
-		font-size: 1rem;
+		margin: 0 0 4px;
+		color: var(--ink);
+		font-size: 15px;
 		font-weight: 600;
-		color: var(--fg);
+		letter-spacing: -0.02em;
 	}
 
 	p {

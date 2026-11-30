@@ -1,4 +1,5 @@
 <script>
+	import '@fontsource-variable/space-grotesk';
 	import favicon from '#lib/assets/favicon.svg';
 	import '../app.css';
 
