@@ -13,7 +13,6 @@ Images are not uploaded. The selected files stay on the current device and are r
 ## TODO
 
 - the design is still subject to change, having it work first and foremost was more important
-- light/dark switch
 - ready made folders with reference images
 - 3d object viewer for perspective training
 - how-to-use subsite / docu
@@ -28,6 +27,31 @@ Images are not uploaded. The selected files stay on the current device and are r
    - `Next` goes forward again through those images, and shows a new random image once you reach the newest one.
 
 The `seen` counter shows how many different images you have viewed.
+
+### Pose timer
+
+Pick a pose length (30s, 1m, 2m, 5m or 10m) from the `timer` menu. The countdown starts when images are loaded, a bar along the top of the image shows the time left, and the next image appears automatically when the time is up. Changing the image yourself restarts the countdown. `Pause` stops it until you resume. The app remembers the chosen length in this browser.
+
+### Study aids
+
+- `Flip` mirrors the image horizontally, to check your drawing's proportions with fresh eyes.
+- `Greyscale` removes colour, to study values.
+
+### Light and dark theme
+
+The page follows your system's light or dark setting. The button next to the title switches theme, and the app remembers your choice in this browser.
+
+### Keyboard shortcuts
+
+| Key     | Action                |
+| ------- | --------------------- |
+| `←` `→` | Previous / next image |
+| `Space` | Random image          |
+| `T`     | Pause or resume timer |
+| `F`     | Flip on or off        |
+| `G`     | Greyscale on or off   |
+
+Shortcuts are ignored while the timer menu has focus, and when Ctrl, Alt or Cmd is held.
 
 Supported image types: `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.avif`. Other files and macOS `._` metadata files are ignored, and files or subfolders that can't be read are skipped. If a file has an image extension but the browser can't display it, the app says so and you can move on with `Next`.
 

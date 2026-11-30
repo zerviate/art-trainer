@@ -1,4 +1,6 @@
 <script>
+	import ThemeToggle from './ThemeToggle.svelte';
+
 	/**
 	 * @typedef {object} Props
 	 * @property {boolean} scanning
@@ -55,17 +57,40 @@
 	<div class="title-block">
 		<p class="label">local practice</p>
 		<h1 id="page-title">Art Trainer</h1>
+		<ThemeToggle />
 	</div>
 
 	<div class="controls" role="group" aria-label="Trainer controls">
 		<button class="primary" type="button" onclick={selectFolder} disabled={scanning}>
 			{scanning ? 'Scanning' : 'Select folder'}
 		</button>
-		<button type="button" onclick={onPrevious} disabled={scanning || !canPrevious}>
+		<button
+			type="button"
+			onclick={onPrevious}
+			disabled={scanning || !canPrevious}
+			aria-keyshortcuts="ArrowLeft"
+			title="Previous image (←)"
+		>
 			Previous
 		</button>
-		<button type="button" onclick={onRandom} disabled={scanning || !canNext}>Random</button>
-		<button type="button" onclick={onNext} disabled={scanning || !canNext}>Next</button>
+		<button
+			type="button"
+			onclick={onRandom}
+			disabled={scanning || !canNext}
+			aria-keyshortcuts="Space"
+			title="Random image (Space)"
+		>
+			Random
+		</button>
+		<button
+			type="button"
+			onclick={onNext}
+			disabled={scanning || !canNext}
+			aria-keyshortcuts="ArrowRight"
+			title="Next image (→)"
+		>
+			Next
+		</button>
 	</div>
 
 	<input

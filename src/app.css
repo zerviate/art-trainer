@@ -17,6 +17,51 @@
 	--stage-bg: #05080d;
 }
 
+/*
+ * Light theme: used when the system prefers light and the user hasn't chosen,
+ * or when the user chose light (data-theme set by static/theme-init.js or the
+ * theme button). The two blocks must stay identical.
+ */
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme='dark']) {
+		color-scheme: light;
+
+		--bg: #eef1f5;
+		--fg: #121a26;
+		--muted: #556275;
+		--border: #c9d2de;
+		--accent: #1d5bc9;
+		--danger: #b3261e;
+		--ok: #1a7f4b;
+
+		--surface: #ffffff;
+		--surface-raised: #f1f4f8;
+		--surface-hover: #e4eaf3;
+		--primary-bg: #e2ebfb;
+		--primary-bg-hover: #d2e0f8;
+		--stage-bg: #dde2e8;
+	}
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+
+	--bg: #eef1f5;
+	--fg: #121a26;
+	--muted: #556275;
+	--border: #c9d2de;
+	--accent: #1d5bc9;
+	--danger: #b3261e;
+	--ok: #1a7f4b;
+
+	--surface: #ffffff;
+	--surface-raised: #f1f4f8;
+	--surface-hover: #e4eaf3;
+	--primary-bg: #e2ebfb;
+	--primary-bg-hover: #d2e0f8;
+	--stage-bg: #dde2e8;
+}
+
 *,
 *::before,
 *::after {
