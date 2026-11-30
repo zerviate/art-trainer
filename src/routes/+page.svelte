@@ -1,8 +1,23 @@
 <script>
+	import { onMount } from 'svelte';
+	import PracticeTools from '#lib/components/PracticeTools.svelte';
 	import ReferenceStage from '#lib/components/ReferenceStage.svelte';
 	import StatusBar from '#lib/components/StatusBar.svelte';
 	import TrainerControls from '#lib/components/TrainerControls.svelte';
 	import { collectImagesFromDirectory, entriesFromFileList, sortEntries } from '#lib/library.js';
+	import { readTimerSeconds, saveTimerSeconds } from '#lib/preferences.js';
+	import { shortcutFor } from '#lib/shortcuts.js';
+	import {
+		createTimer,
+		formatRemaining,
+		isEnabled,
+		isExpired,
+		pause,
+		remainingMs,
+		reset,
+		resume,
+		start
+	} from '#lib/timer.js';
 	import {
 		canGoNext,
 		canGoPrevious,
@@ -33,7 +48,36 @@
 	let status = $state.raw({ message: INITIAL_MESSAGE, tone: /** @type {Tone} */ ('neutral') });
 	let currentUrl = $state('');
 
+	let flipped = $state(false);
+	let greyscale = $state(false);
+	let timerSeconds = $state(0);
+	let timer = $state.raw(createTimer(0));
+	/** Clock for the countdown; updated by the ticker while the timer runs. */
+	let now = $state(0);
+
 	let currentEntry = $derived(entries[currentIndex(nav)]);
+	let hasImages = $derived(entries.length > 0);
+	let timerLeftMs = $derived(remainingMs(timer, now));
+	let timerProgress = $derived(
+		isEnabled(timer) && hasImages ? timerLeftMs / timer.durationMs : null
+	);
+
+	onMount(() => {
+		timerSeconds = readTimerSeconds();
+		timer = createTimer(timerSeconds * 1000);
+	});
+
+	// Ticks only while the timer runs; moves on when the pose time is up.
+	$effect(() => {
+		if (!timer.running) return;
+
+		now = Date.now();
+		const id = setInterval(() => {
+			now = Date.now();
+			if (isExpired(timer, now)) next();
+		}, 200);
+		return () => clearInterval(id);
+	});
 
 	// One object URL for the image on screen, revoked when it changes or the page unmounts.
 	$effect(() => {
@@ -55,23 +99,72 @@
 		status = { message, tone };
 	}
 
-	function announceCurrent() {
+	/** After any image change: full pose time again, and say which image is shown. */
+	function afterNavigate() {
+		now = Date.now();
+		timer = reset(timer, now);
 		if (currentEntry) setStatus(currentEntry.path, 'success');
 	}
 
 	function random() {
 		nav = showRandom(nav);
-		announceCurrent();
+		afterNavigate();
 	}
 
 	function previous() {
 		nav = goPrevious(nav);
-		announceCurrent();
+		afterNavigate();
 	}
 
 	function next() {
 		nav = goNext(nav);
-		announceCurrent();
+		afterNavigate();
+	}
+
+	/** @param {number} seconds */
+	function changeTimer(seconds) {
+		timerSeconds = seconds;
+		saveTimerSeconds(seconds);
+		now = Date.now();
+		timer = createTimer(seconds * 1000);
+		if (hasImages) timer = start(timer, now);
+	}
+
+	function toggleTimer() {
+		if (!isEnabled(timer) || !hasImages) return;
+		now = Date.now();
+		timer = timer.running ? pause(timer, now) : resume(timer, now);
+	}
+
+	/** @param {KeyboardEvent} event */
+	function handleKeydown(event) {
+		const action = shortcutFor(event);
+		if (!action) return;
+
+		// Keep Space from also clicking a focused button or scrolling.
+		event.preventDefault();
+		if (scanning) return;
+
+		switch (action) {
+			case 'previous':
+				if (canGoPrevious(nav)) previous();
+				break;
+			case 'next':
+				if (hasImages) next();
+				break;
+			case 'random':
+				if (hasImages) random();
+				break;
+			case 'toggleTimer':
+				toggleTimer();
+				break;
+			case 'flip':
+				flipped = !flipped;
+				break;
+			case 'greyscale':
+				greyscale = !greyscale;
+				break;
+		}
 	}
 
 	/**
@@ -83,6 +176,7 @@
 		entries = sortEntries(found);
 		folderName = name || 'Selected folder';
 		nav = createNavigator(entries.length);
+		timer = createTimer(timerSeconds * 1000);
 		const skippedNote = skipped ? `, ${skipped} unreadable skipped` : '';
 
 		if (!entries.length) {
@@ -96,6 +190,8 @@
 		}
 
 		nav = showRandom(nav);
+		now = Date.now();
+		timer = start(createTimer(timerSeconds * 1000), now);
 		const count = `${entries.length} image${entries.length === 1 ? '' : 's'}`;
 		setStatus(`${count} loaded${skippedNote}. ${currentEntry?.path ?? ''}`, 'success');
 	}
@@ -170,6 +266,8 @@
 	/>
 </svelte:head>
 
+<svelte:window onkeydown={handleKeydown} />
+
 <main class="shell" aria-labelledby="page-title">
 	<section
 		class="status-card"
@@ -187,6 +285,18 @@
 			onRandom={random}
 			onNext={next}
 		/>
+		<PracticeTools
+			active={hasImages}
+			{timerSeconds}
+			timerRunning={timer.running}
+			remaining={formatRemaining(timerLeftMs)}
+			{flipped}
+			{greyscale}
+			onTimerChange={changeTimer}
+			onToggleTimer={toggleTimer}
+			onToggleFlip={() => (flipped = !flipped)}
+			onToggleGreyscale={() => (greyscale = !greyscale)}
+		/>
 		<StatusBar
 			{folderName}
 			imageCount={entries.length}
@@ -199,6 +309,9 @@
 		src={currentUrl}
 		alt={currentEntry ? `Reference: ${currentEntry.file.name}` : ''}
 		onError={imageFailed}
+		{flipped}
+		{greyscale}
+		progress={timerProgress}
 	/>
 </main>
 
