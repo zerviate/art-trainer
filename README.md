@@ -56,6 +56,7 @@ npm run dev
 | `npm test`        | Unit tests (Vitest)                            |
 | `npm run check`   | Type check (JSDoc, `checkJs` + `strict`)       |
 | `npm run format`  | Format with Prettier (`format:check` to check) |
+| `npm run verify`  | Format check, type check and tests in one go   |
 | `npm run build`   | Static build into `build/`                     |
 | `npm run preview` | Serve the build locally                        |
 
@@ -63,9 +64,11 @@ Navigation logic lives in `src/lib/navigator.js` and folder scanning in `src/lib
 
 ## Deployment
 
+`main` is protected: changes land through pull requests, and the GitHub `build` check (format check, type check, tests, build) must pass before merging.
+
 Every push to `main` deploys to two places:
 
-- **Cloudflare Worker** at `https://refapp.zerviates.net/`. Workers Builds (Cloudflare's GitHub integration) runs `npm run build` and `npx wrangler deploy`. `wrangler.jsonc` defines an assets-only Worker named `art-trainer` that serves `build/` on the custom domain `refapp.zerviates.net`. This build has no base path.
+- **Cloudflare Worker** at `https://refapp.zerviates.net/`. Workers Builds (Cloudflare's GitHub integration) uses the build command `npm run verify && npm run build` and the deploy command `npx wrangler deploy`, so a commit that fails the checks is never deployed. `wrangler.jsonc` defines an assets-only Worker named `art-trainer` that serves `build/` on the custom domain `refapp.zerviates.net`. This build has no base path.
 - **GitHub Pages** at `https://zerviate.github.io/art-trainer/`, from `.github/workflows/deploy-pages.yml`. The workflow runs the format check, type check and tests, then builds with `BASE_PATH=/art-trainer`. Pull requests run the same checks without deploying.
 
 To try the Cloudflare build locally:
