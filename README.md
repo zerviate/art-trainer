@@ -29,7 +29,11 @@ Images are not uploaded. The selected files stay on the current device and are r
 
 The `seen` counter shows how many different images you have viewed.
 
-Supported image types: `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.avif`. Other files are ignored, and files that can't be read are skipped.
+Supported image types: `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.avif`. Other files and macOS `._` metadata files are ignored, and files or subfolders that can't be read are skipped. If a file has an image extension but the browser can't display it, the app says so and you can move on with `Next`.
+
+## Security
+
+The site has no server side: images never leave the browser. A Content-Security-Policy is built into every page as a `<meta>` tag (configured in `vite.config.js`), so it applies on both hosts. On Cloudflare, `static/_headers` adds the protections that only work as HTTP headers: no framing, `nosniff`, no referrer, and a restrictive permissions policy.
 
 ## Browser support
 

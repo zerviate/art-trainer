@@ -1,0 +1,10 @@
+# Security headers for the Cloudflare Worker (refapp.zerviates.net).
+# The main Content-Security-Policy ships as a <meta> tag from SvelteKit (see vite.config.js);
+# this adds the directives and headers that only work as real HTTP headers.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
