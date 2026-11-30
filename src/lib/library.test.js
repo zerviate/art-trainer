@@ -1,0 +1,152 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+	collectImagesFromDirectory,
+	entriesFromFileList,
+	isImageName,
+	sortEntries
+} from './library.js';
+
+/** @typedef {import('./library.js').FileHandleLike} FileHandleLike */
+/** @typedef {import('./library.js').DirectoryHandleLike} DirectoryHandleLike */
+
+/**
+ * @param {string} name
+ * @param {{ fail?: boolean }} [options]
+ * @returns {FileHandleLike}
+ */
+function fileHandle(name, { fail = false } = {}) {
+	return {
+		kind: 'file',
+		name,
+		getFile: vi.fn(async () => {
+			if (fail) throw new DOMException('Not readable', 'NotReadableError');
+			return new File(['x'], name);
+		})
+	};
+}
+
+/**
+ * @param {string} name
+ * @param {Array<FileHandleLike | DirectoryHandleLike>} children
+ * @returns {DirectoryHandleLike}
+ */
+function directoryHandle(name, children) {
+	return {
+		kind: 'directory',
+		name,
+		async *values() {
+			yield* children;
+		}
+	};
+}
+
+describe('isImageName', () => {
+	it('accepts supported extensions in any case', () => {
+		for (const name of ['a.jpg', 'b.JPEG', 'c.png', 'd.webp', 'e.gif', 'f.AVIF']) {
+			expect(isImageName(name)).toBe(true);
+		}
+	});
+
+	it('rejects other files', () => {
+		for (const name of ['notes.txt', 'raw.psd', 'jpg', '.DS_Store', 'archive.png.zip']) {
+			expect(isImageName(name)).toBe(false);
+		}
+	});
+});
+
+describe('collectImagesFromDirectory', () => {
+	it('recurses into subfolders and builds relative paths', async () => {
+		const root = directoryHandle('refs', [
+			fileHandle('a.png'),
+			directoryHandle('hands', [
+				fileHandle('h1.jpg'),
+				directoryHandle('left', [fileHandle('l.webp')])
+			])
+		]);
+
+		const { entries } = await collectImagesFromDirectory(root);
+
+		expect(entries.map((entry) => entry.path)).toEqual([
+			'a.png',
+			'hands/h1.jpg',
+			'hands/left/l.webp'
+		]);
+	});
+
+	it('does not open files that are not images', async () => {
+		const text = fileHandle('notes.txt');
+		const { entries } = await collectImagesFromDirectory(
+			directoryHandle('refs', [text, fileHandle('a.png')])
+		);
+
+		expect(text.getFile).not.toHaveBeenCalled();
+		expect(entries).toHaveLength(1);
+	});
+
+	it('skips unreadable files instead of stopping', async () => {
+		const root = directoryHandle('refs', [
+			fileHandle('a.png'),
+			fileHandle('locked.png', { fail: true }),
+			fileHandle('b.png')
+		]);
+
+		const { entries, skipped } = await collectImagesFromDirectory(root);
+
+		expect(entries.map((entry) => entry.path)).toEqual(['a.png', 'b.png']);
+		expect(skipped).toBe(1);
+	});
+
+	it('reports progress while scanning', async () => {
+		const files = Array.from({ length: 60 }, (_, i) => fileHandle(`${i}.png`));
+		const onProgress = vi.fn();
+
+		await collectImagesFromDirectory(directoryHandle('refs', files), { onProgress });
+
+		expect(onProgress.mock.calls).toEqual([[25], [50]]);
+	});
+});
+
+describe('entriesFromFileList', () => {
+	/**
+	 * @param {string} relativePath
+	 */
+	function inputFile(relativePath) {
+		const file = new File(['x'], relativePath.split('/').pop() ?? relativePath);
+		Object.defineProperty(file, 'webkitRelativePath', { value: relativePath });
+		return file;
+	}
+
+	it('keeps images, uses relative paths and takes the folder name from the paths', () => {
+		const { folderName, entries } = entriesFromFileList([
+			inputFile('refs/readme.txt'),
+			inputFile('refs/a.png'),
+			inputFile('refs/poses/b.jpg')
+		]);
+
+		expect(folderName).toBe('refs');
+		expect(entries.map((entry) => entry.path)).toEqual(['refs/a.png', 'refs/poses/b.jpg']);
+	});
+
+	it('finds the folder name even when the folder has no images', () => {
+		expect(entriesFromFileList([inputFile('empty/readme.txt')])).toEqual({
+			folderName: 'empty',
+			entries: []
+		});
+	});
+});
+
+describe('sortEntries', () => {
+	it('sorts paths in natural number order without mutating the input', () => {
+		const entries = ['img10.png', 'img2.png', 'Img1.png'].map((path) => ({
+			file: new File([], path),
+			path
+		}));
+
+		expect(sortEntries(entries).map((entry) => entry.path)).toEqual([
+			'Img1.png',
+			'img2.png',
+			'img10.png'
+		]);
+		expect(entries[0].path).toBe('img10.png');
+	});
+});

@@ -10,7 +10,7 @@ Images are not uploaded. The selected files stay on the current device and are r
 
 ## TODO
 
-- the design is still is still subject to change, having it work first and foremost was more important
+- the design is still subject to change, having it work first and foremost was more important
 - light/dark switch
 - ready made folders with reference images
 - 3d object viewer for perspective training
@@ -19,24 +19,15 @@ Images are not uploaded. The selected files stay on the current device and are r
 ## Use
 
 1. Open the live page in a modern browser.
-2. Select a folder that contains reference images.
-3. Use `Random`, `Previous`, and `Next` to practice from the selected folder.
+2. Select a folder that contains reference images. Subfolders are included.
+3. Practice with the buttons:
+   - `Random` shows a new image. Every image in the folder is shown once before any image repeats.
+   - `Previous` goes back through the images you have already seen, in order.
+   - `Next` goes forward again through those images, and shows a new random image once you reach the newest one.
 
-Supported image types: `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.avif`.
+The `seen` counter shows how many different images you have viewed.
 
-## Local Setup
-
-1. Install dependencies:
-
-```bash
-npm install
-```
-
-2. Run local dev server:
-
-```bash
-npm run dev
-```
+Supported image types: `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.avif`. Other files are ignored, and files that can't be read are skipped.
 
 ## Browser support
 
@@ -44,13 +35,34 @@ Modern Chromium browsers use the File System Access API folder picker. Other bro
 
 Because the app uses local browser-selected files, folder permission is not persisted across page reloads.
 
-## Build
+## Development
 
-This project is configured for static GitHub Pages hosting.
+Requires Node.js 22.17 or newer.
 
 ```bash
-npm run build
-npm run preview
+npm install
+npm run dev
 ```
 
-GitHub Pages is deployed by `.github/workflows/deploy-pages.yml` with `BASE_PATH=/art-trainer`.
+| Command           | What it does                                   |
+| ----------------- | ---------------------------------------------- |
+| `npm run dev`     | Local dev server                               |
+| `npm test`        | Unit tests (Vitest)                            |
+| `npm run check`   | Type check (JSDoc, `checkJs` + `strict`)       |
+| `npm run format`  | Format with Prettier (`format:check` to check) |
+| `npm run build`   | Static build into `build/`                     |
+| `npm run preview` | Serve the build locally                        |
+
+Navigation logic lives in `src/lib/navigator.js` and folder scanning in `src/lib/library.js`; both have tests next to them.
+
+## Deployment
+
+GitHub Pages is deployed by `.github/workflows/deploy-pages.yml` on every push to `main`. The workflow runs the format check, type check and tests before building with `BASE_PATH=/art-trainer`. Pull requests run the same checks without deploying.
+
+To build with the Pages path locally:
+
+```bash
+BASE_PATH=/art-trainer npm run build
+```
+
+In Git Bash on Windows, prefix it with `MSYS_NO_PATHCONV=1`, otherwise Git Bash turns `/art-trainer` into a Windows path and the build fails. In PowerShell: `$env:BASE_PATH='/art-trainer'; npm run build`.
