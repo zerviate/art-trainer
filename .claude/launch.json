@@ -10,6 +10,12 @@
 				"$env:BASE_PATH='/art-trainer'; npx vite preview --port 4173 --strictPort"
 			],
 			"port": 4173
+		},
+		{
+			"name": "art-trainer-worker",
+			"runtimeExecutable": "npx",
+			"runtimeArgs": ["wrangler", "dev", "--port", "8787"],
+			"port": 8787
 		}
 	]
 }
