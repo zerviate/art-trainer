@@ -1,0 +1,15 @@
+{
+	"version": "0.0.1",
+	"configurations": [
+		{
+			"name": "art-trainer-preview",
+			"runtimeExecutable": "powershell",
+			"runtimeArgs": [
+				"-NoProfile",
+				"-Command",
+				"$env:BASE_PATH='/art-trainer'; npx vite preview --port 4173 --strictPort"
+			],
+			"port": 4173
+		}
+	]
+}
