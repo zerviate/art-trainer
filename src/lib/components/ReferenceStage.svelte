@@ -34,7 +34,7 @@
 			<p>It may be damaged or in a format this browser can't show. Use Next to continue.</p>
 		</div>
 	{:else if src}
-		<!-- Fills the stage; object-fit letterboxes the image and scales small ones up. -->
+		<!-- Shown at its natural size at most, shrunk to fit inside the stage's padding. -->
 		<img {src} {alt} class:flipped class:greyscale onerror={handleError} />
 	{:else}
 		<div class="empty-state">
@@ -45,23 +45,37 @@
 </section>
 
 <style>
+	/*
+	 * A centring box with one fixed-size cell: the padding keeps the image off the
+	 * edges (and clear of the timer bar and rounded corners), and the cell is exactly
+	 * the space left, so the image's percentage limits always have a definite size.
+	 */
 	.stage {
 		position: relative;
 		min-width: 0;
 		min-height: 0;
+		padding: 2rem;
+		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+		place-items: center;
 		overflow: hidden;
 		border-radius: 7px;
 		background: var(--stage);
 	}
 
+	/*
+	 * Natural size is the ceiling (no upscaling); larger images shrink to fit the cell
+	 * with their aspect ratio kept. object-fit only guards against a distorted box.
+	 */
 	img {
-		position: absolute;
-		inset: 0;
 		display: block;
-		width: 100%;
-		height: 100%;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 100%;
+		min-width: 0;
+		min-height: 0;
 		object-fit: contain;
-		object-position: center;
 	}
 
 	img.flipped {
@@ -87,7 +101,6 @@
 	}
 
 	.empty-state {
-		height: 100%;
 		padding: 16px;
 		display: grid;
 		place-content: center;
@@ -105,5 +118,12 @@
 
 	p {
 		margin: 0;
+	}
+
+	/* Phones and small windows: a smaller margin keeps more room for the image. */
+	@media (max-width: 760px), (max-height: 560px) {
+		.stage {
+			padding: 1rem 0.75rem;
+		}
 	}
 </style>
