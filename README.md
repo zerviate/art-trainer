@@ -20,12 +20,14 @@ Images are not uploaded. The selected files stay on the current device and are r
 
 1. Open the live page in a modern browser.
 2. Select a folder that contains reference images. Subfolders are included.
-3. Practice with the buttons:
+3. Practice with the buttons under the image:
    - `Random` shows a new image. Every image in the folder is shown once before any image repeats.
    - `Previous` goes back through the images you have already seen, in order.
    - `Next` goes forward again through those images, and shows a new random image once you reach the newest one.
 
 The `seen` counter shows how many different images you have viewed.
+
+Images are never cropped and always keep a margin inside the image area. Large images shrink to fit; small ones are enlarged in small steps (0.1×) up to at most 2×, so most references show at a similar size without tiny files turning into a blur (`src/lib/fit.js`).
 
 ### Pose timer
 
