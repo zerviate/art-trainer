@@ -4,28 +4,13 @@
 	/**
 	 * @typedef {object} Props
 	 * @property {boolean} scanning
-	 * @property {boolean} canPrevious
-	 * @property {boolean} canNext Also enables Random.
 	 * @property {boolean} pickerBlocked The folder picker failed before; use the fallback input.
 	 * @property {() => void} onPickDirectory Called when the File System Access picker is available.
 	 * @property {(files: FileList) => void} onFilesSelected Called with the fallback input's files.
-	 * @property {() => void} onPrevious
-	 * @property {() => void} onRandom
-	 * @property {() => void} onNext
 	 */
 
 	/** @type {Props} */
-	let {
-		scanning,
-		canPrevious,
-		canNext,
-		pickerBlocked,
-		onPickDirectory,
-		onFilesSelected,
-		onPrevious,
-		onRandom,
-		onNext
-	} = $props();
+	let { scanning, pickerBlocked, onPickDirectory, onFilesSelected } = $props();
 
 	/** @type {HTMLInputElement | undefined} */
 	let folderInput = $state();
@@ -54,8 +39,9 @@
 </script>
 
 <!--
-  `display: contents` lets the title and buttons sit directly in the header bar's
+  `display: contents` lets the title and folder button sit directly in the header bar's
   single row (see .status-card in +page.svelte), alongside the tools and status.
+  Previous / Random / Next live under the image (ImageNav).
 -->
 <div class="status-main">
 	<div class="title-block">
@@ -66,36 +52,6 @@
 	<div class="controls" role="group" aria-label="Trainer controls">
 		<button class="btn btn-primary" type="button" onclick={selectFolder} disabled={scanning}>
 			{scanning ? 'Scanning' : 'Select folder'}
-		</button>
-		<button
-			class="btn"
-			type="button"
-			onclick={onPrevious}
-			disabled={scanning || !canPrevious}
-			aria-keyshortcuts="ArrowLeft"
-			title="Previous image (←)"
-		>
-			Previous
-		</button>
-		<button
-			class="btn"
-			type="button"
-			onclick={onRandom}
-			disabled={scanning || !canNext}
-			aria-keyshortcuts="Space"
-			title="Random image (Space)"
-		>
-			Random
-		</button>
-		<button
-			class="btn"
-			type="button"
-			onclick={onNext}
-			disabled={scanning || !canNext}
-			aria-keyshortcuts="ArrowRight"
-			title="Next image (→)"
-		>
-			Next
 		</button>
 	</div>
 
@@ -148,16 +104,9 @@
 		pointer-events: none;
 	}
 
+	/* Narrow screens: the title takes the free space, so Select folder sits at the row's end. */
 	@media (max-width: 760px) {
 		.title-block {
-			flex: 1 1 auto;
-		}
-
-		.controls {
-			flex: 1 1 100%;
-		}
-
-		.controls .btn {
 			flex: 1 1 auto;
 		}
 	}

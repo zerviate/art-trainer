@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import ImageNav from '#lib/components/ImageNav.svelte';
 	import PracticeTools from '#lib/components/PracticeTools.svelte';
 	import ReferenceStage from '#lib/components/ReferenceStage.svelte';
 	import StatusBar from '#lib/components/StatusBar.svelte';
@@ -272,14 +273,9 @@
 	<section class="status-card" class:error={status.tone === 'error'}>
 		<TrainerControls
 			{scanning}
-			canPrevious={canGoPrevious(nav)}
-			canNext={canGoNext(nav)}
 			{pickerBlocked}
 			onPickDirectory={pickDirectory}
 			onFilesSelected={filesSelected}
-			onPrevious={previous}
-			onRandom={random}
-			onNext={next}
 		/>
 		<PracticeTools
 			active={hasImages}
@@ -308,7 +304,18 @@
 		{flipped}
 		{greyscale}
 		progress={timerProgress}
-	/>
+	>
+		{#if hasImages}
+			<ImageNav
+				disabled={scanning}
+				canPrevious={canGoPrevious(nav)}
+				canNext={canGoNext(nav)}
+				onPrevious={previous}
+				onRandom={random}
+				onNext={next}
+			/>
+		{/if}
+	</ReferenceStage>
 </main>
 
 <style>
