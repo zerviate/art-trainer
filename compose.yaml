@@ -1,0 +1,11 @@
+# Settings live in .env (copy .env.example). Start with: docker compose up -d
+services:
+  art-trainer:
+    image: ghcr.io/zerviate/art-trainer:latest
+    build: .
+    ports:
+      - '${PORT:-8080}:8080'
+    volumes:
+      # Read-only: the app can never change your images.
+      - '${LIBRARY_DIR:-./library}:/library:ro'
+    restart: unless-stopped

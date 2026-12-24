@@ -1,0 +1,9 @@
+*
+!package.json
+!package-lock.json
+!.npmrc
+!jsconfig.json
+!vite.config.js
+!server.js
+!src
+!static
