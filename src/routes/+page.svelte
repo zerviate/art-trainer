@@ -1,11 +1,20 @@
 <script>
 	import { onMount } from 'svelte';
+	import { asset } from '$app/paths';
+	import CategoryMenu from '#lib/components/CategoryMenu.svelte';
 	import ImageNav from '#lib/components/ImageNav.svelte';
 	import PracticeTools from '#lib/components/PracticeTools.svelte';
 	import ReferenceStage from '#lib/components/ReferenceStage.svelte';
 	import StatusBar from '#lib/components/StatusBar.svelte';
 	import TrainerControls from '#lib/components/TrainerControls.svelte';
-	import { collectImagesFromDirectory, entriesFromFileList, sortEntries } from '#lib/library.js';
+	import {
+		collectImagesFromDirectory,
+		entriesFromFileList,
+		entriesFromServerLibrary,
+		entriesInCategory,
+		listCategories,
+		sortEntries
+	} from '#lib/library.js';
 	import { readTimerSeconds, saveTimerSeconds } from '#lib/preferences.js';
 	import { shortcutFor } from '#lib/shortcuts.js';
 	import {
@@ -40,8 +49,9 @@
 
 	const INITIAL_MESSAGE = 'Select a folder of references to begin. Images stay on this device.';
 
-	/** @type {ImageEntry[]} */
-	let entries = $state.raw([]);
+	/** @type {ImageEntry[]} Every image in the folder. */
+	let allEntries = $state.raw([]);
+	let selectedCategory = $state('');
 	let folderName = $state('');
 	let nav = $state.raw(createNavigator(0));
 	let scanning = $state(false);
@@ -56,6 +66,9 @@
 	/** Clock for the countdown; updated by the ticker while the timer runs. */
 	let now = $state(0);
 
+	let categories = $derived(listCategories(allEntries));
+	/** Images being practised with; `nav` holds indices into this list. */
+	let entries = $derived(entriesInCategory(allEntries, selectedCategory));
 	let currentEntry = $derived(entries[currentIndex(nav)]);
 	let hasImages = $derived(entries.length > 0);
 	let timerLeftMs = $derived(remainingMs(timer, now));
@@ -66,6 +79,7 @@
 	onMount(() => {
 		timerSeconds = readTimerSeconds();
 		timer = createTimer(timerSeconds * 1000);
+		loadServerLibrary();
 	});
 
 	// Ticks only while the timer runs; moves on when the pose time is up.
@@ -87,7 +101,12 @@
 			return;
 		}
 
-		const url = URL.createObjectURL(currentEntry.file);
+		if (typeof currentEntry.source === 'string') {
+			currentUrl = currentEntry.source;
+			return;
+		}
+
+		const url = URL.createObjectURL(currentEntry.source);
 		currentUrl = url;
 		return () => URL.revokeObjectURL(url);
 	});
@@ -174,13 +193,14 @@
 	 * @param {number} skipped Image files or subfolders that couldn't be read.
 	 */
 	function loadEntries(name, found, skipped) {
-		entries = sortEntries(found);
+		allEntries = sortEntries(found);
+		selectedCategory = '';
 		folderName = name || 'Selected folder';
-		nav = createNavigator(entries.length);
-		timer = createTimer(timerSeconds * 1000);
 		const skippedNote = skipped ? `, ${skipped} unreadable skipped` : '';
 
 		if (!entries.length) {
+			nav = createNavigator(0);
+			timer = createTimer(timerSeconds * 1000);
 			setStatus(
 				skipped
 					? `No readable image files were found in that folder${skippedNote}.`
@@ -190,11 +210,52 @@
 			return;
 		}
 
-		nav = showRandom(nav);
-		now = Date.now();
-		timer = start(createTimer(timerSeconds * 1000), now);
+		startPractice();
 		const count = `${entries.length} image${entries.length === 1 ? '' : 's'}`;
 		setStatus(`${count} loaded${skippedNote}. ${currentEntry?.path ?? ''}`, 'success');
+	}
+
+	/** Shows a first image from the current entries, with an empty history and a full timer. */
+	function startPractice() {
+		nav = showRandom(createNavigator(entries.length));
+		now = Date.now();
+		timer = start(createTimer(timerSeconds * 1000), now);
+	}
+
+	/** @param {string} categoryName */
+	function changeCategory(categoryName) {
+		selectedCategory = categoryName;
+		startPractice();
+		setStatus(currentEntry?.path ?? '', 'success');
+	}
+
+	/**
+	 * When the app runs on its own server with a library folder, opens those images right
+	 * away. Static hosts answer with an empty library, so people select a folder instead.
+	 */
+	async function loadServerLibrary() {
+		/** @type {{ name: string, images: string[] }} */
+		let library;
+		try {
+			const response = await fetch(asset('library.json'), { cache: 'no-store' });
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			library = await response.json();
+		} catch (error) {
+			console.error('Could not load the server library:', error);
+			if (!hasImages && !scanning) {
+				setStatus('Could not load the server library. Select a folder instead.', 'error');
+			}
+			return;
+		}
+
+		// Someone may have selected a folder in the meantime; keep theirs.
+		if (!library.images.length || hasImages || scanning) return;
+
+		const { folderName: name, entries: found } = entriesFromServerLibrary(
+			library,
+			asset('library.json').replace(/\.json$/, '/')
+		);
+		loadEntries(name, found, 0);
 	}
 
 	function showDirectoryPicker() {
@@ -277,6 +338,15 @@
 			onPickDirectory={pickDirectory}
 			onFilesSelected={filesSelected}
 		/>
+		{#if categories.length > 0}
+			<CategoryMenu
+				{categories}
+				{selectedCategory}
+				totalImageCount={allEntries.length}
+				disabled={scanning}
+				onCategoryChange={changeCategory}
+			/>
+		{/if}
 		<PracticeTools
 			active={hasImages}
 			{timerSeconds}
@@ -299,7 +369,7 @@
 
 	<ReferenceStage
 		src={currentUrl}
-		alt={currentEntry ? `Reference: ${currentEntry.file.name}` : ''}
+		alt={currentEntry ? `Reference: ${currentEntry.path.split('/').pop()}` : ''}
 		onError={imageFailed}
 		{flipped}
 		{greyscale}

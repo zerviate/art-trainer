@@ -39,7 +39,7 @@ export default defineConfig(({ command, isPreview }) => {
 			})
 		],
 		test: {
-			include: ['src/**/*.test.js'],
+			include: ['src/**/*.test.js', 'server.test.js'],
 			environment: 'node'
 		}
 	};

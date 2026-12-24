@@ -2,7 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import {
 	collectImagesFromDirectory,
 	entriesFromFileList,
+	entriesFromServerLibrary,
+	entriesInCategory,
 	isImageName,
+	listCategories,
 	sortEntries
 } from './library.js';
 
@@ -156,7 +159,7 @@ describe('entriesFromFileList', () => {
 		return file;
 	}
 
-	it('keeps images, uses relative paths and takes the folder name from the paths', () => {
+	it('keeps images, uses paths inside the folder and takes the folder name from the paths', () => {
 		const { folderName, entries } = entriesFromFileList([
 			inputFile('refs/readme.txt'),
 			inputFile('refs/a.png'),
@@ -164,7 +167,7 @@ describe('entriesFromFileList', () => {
 		]);
 
 		expect(folderName).toBe('refs');
-		expect(entries.map((entry) => entry.path)).toEqual(['refs/a.png', 'refs/poses/b.jpg']);
+		expect(entries.map((entry) => entry.path)).toEqual(['a.png', 'poses/b.jpg']);
 	});
 
 	it('finds the folder name even when the folder has no images', () => {
@@ -178,7 +181,7 @@ describe('entriesFromFileList', () => {
 describe('sortEntries', () => {
 	it('sorts paths in natural number order without mutating the input', () => {
 		const entries = ['img10.png', 'img2.png', 'Img1.png'].map((path) => ({
-			file: new File([], path),
+			source: new File([], path),
 			path
 		}));
 
@@ -188,5 +191,43 @@ describe('sortEntries', () => {
 			'img10.png'
 		]);
 		expect(entries[0].path).toBe('img10.png');
+	});
+});
+
+describe('entriesFromServerLibrary', () => {
+	it('builds image URLs that are safe for any file name', () => {
+		const { folderName, entries } = entriesFromServerLibrary(
+			{ name: 'References', images: ['poses/Größe 50% #1?.jpg'] },
+			'/library/'
+		);
+
+		expect(folderName).toBe('References');
+		expect(entries).toEqual([
+			{
+				source: '/library/poses/Gr%C3%B6%C3%9Fe%2050%25%20%231%3F.jpg',
+				path: 'poses/Größe 50% #1?.jpg'
+			}
+		]);
+	});
+});
+
+describe('categories', () => {
+	const entries = ['cover.jpg', 'poses/a.jpg', 'poses/hands/b.jpg', 'poses-old/c.jpg'].map(
+		(path) => ({ source: `/library/${path}`, path })
+	);
+
+	it('counts the images in each first-level subfolder, including nested ones', () => {
+		expect(listCategories(entries)).toEqual([
+			{ name: 'poses', imageCount: 2 },
+			{ name: 'poses-old', imageCount: 1 }
+		]);
+	});
+
+	it('returns only the chosen category, and everything without one', () => {
+		expect(entriesInCategory(entries, 'poses').map((entry) => entry.path)).toEqual([
+			'poses/a.jpg',
+			'poses/hands/b.jpg'
+		]);
+		expect(entriesInCategory(entries, '')).toBe(entries);
 	});
 });

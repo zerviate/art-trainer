@@ -1,6 +1,7 @@
 /**
- * Reading a local folder of reference images, through either the File System
- * Access API (Chromium) or the `<input webkitdirectory>` fallback.
+ * Reference images and where they come from: a folder selected in the browser
+ * (File System Access API in Chromium, `<input webkitdirectory>` elsewhere), or the
+ * library folder of the server the app runs on (see server.js).
  */
 
 export const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif']);
@@ -10,7 +11,7 @@ const PROGRESS_EVERY = 25;
 
 /**
  * @typedef {object} ImageEntry
- * @property {File} file
+ * @property {File | string} source A file selected in the browser, or the URL of a server image.
  * @property {string} path Path relative to the selected folder, using `/`.
  */
 
@@ -68,7 +69,7 @@ export async function collectImagesFromDirectory(directory, { onProgress } = {})
 			if (child.kind !== 'file' || !isImageName(child.name)) continue;
 
 			try {
-				entries.push({ file: await child.getFile(), path });
+				entries.push({ source: await child.getFile(), path });
 			} catch {
 				skipped += 1;
 				continue;
@@ -90,13 +91,65 @@ export async function collectImagesFromDirectory(directory, { onProgress } = {})
 export function entriesFromFileList(files) {
 	const all = Array.from(files);
 	const nestedPath = all.find((file) => file.webkitRelativePath?.includes('/'))?.webkitRelativePath;
+	const folderName = nestedPath ? nestedPath.split('/')[0] : '';
 
 	return {
-		folderName: nestedPath ? nestedPath.split('/')[0] : '',
+		folderName,
 		entries: all
 			.filter((file) => isImageName(file.name))
-			.map((file) => ({ file, path: file.webkitRelativePath || file.name }))
+			.map((file) => ({
+				source: file,
+				// These paths start with the selected folder's own name; the picker's don't.
+				path: file.webkitRelativePath
+					? file.webkitRelativePath.slice(folderName.length + 1)
+					: file.name
+			}))
 	};
+}
+
+/**
+ * Builds entries from a server's `library.json`. Static hosts ship one without images.
+ * @param {{ name: string, images: string[] }} library
+ * @param {string} imageBaseUrl URL of the server's library folder, ending in `/`.
+ * @returns {{ folderName: string, entries: ImageEntry[] }}
+ */
+export function entriesFromServerLibrary(library, imageBaseUrl) {
+	return {
+		folderName: library.name,
+		entries: library.images.map((path) => ({
+			source: imageBaseUrl + path.split('/').map(encodeURIComponent).join('/'),
+			path
+		}))
+	};
+}
+
+/**
+ * The first-level subfolders that contain images, such as `poses` or `architecture`.
+ * @param {ImageEntry[]} entries
+ * @returns {Array<{ name: string, imageCount: number }>} In the order of the entries.
+ */
+export function listCategories(entries) {
+	/** @type {Map<string, number>} */
+	const imageCounts = new Map();
+
+	for (const { path } of entries) {
+		if (!path.includes('/')) continue;
+		const name = path.split('/')[0];
+		imageCounts.set(name, (imageCounts.get(name) ?? 0) + 1);
+	}
+
+	return Array.from(imageCounts, ([name, imageCount]) => ({ name, imageCount }));
+}
+
+/**
+ * @param {ImageEntry[]} entries
+ * @param {string} categoryName A name from `listCategories`, or '' for every image.
+ * @returns {ImageEntry[]}
+ */
+export function entriesInCategory(entries, categoryName) {
+	return categoryName
+		? entries.filter((entry) => entry.path.startsWith(`${categoryName}/`))
+		: entries;
 }
 
 /**
